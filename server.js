@@ -2,24 +2,28 @@ import express from "express";
 
 const app = express();
 
-app.use((req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  next();
-});
-
-// ✅ CORS simple (curva baja)
-// Cambia "http://localhost:5500" por el origen desde donde abres tu HTML en desarrollo.
-// Si abres el HTML con Live Server suele ser 5500.
-const ALLOWED_ORIGINS = new Set([
+// ✅ CORS (producción + desarrollo)
+const ALLOWED = new Set([
+  "https://guevaraonline.com",
+  "https://www.guevaraonline.com",
   "http://localhost:5500",
   "http://127.0.0.1:5500"
 ]);
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
+
+  if (origin && ALLOWED.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
   }
+
+  // Opcional pero recomendable (para futuros POST/PUT)
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+
   next();
 });
 
@@ -35,7 +39,5 @@ app.get("/api/inventario", (req, res) => {
   res.json(inventario);
 });
 
-// ✅ Puerto (hosting suele inyectar PORT)
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log("API lista en puerto", PORT));
-
