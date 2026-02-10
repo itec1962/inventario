@@ -2,6 +2,11 @@ import express from "express";
 
 const app = express();
 
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  next();
+});
+
 // ✅ CORS simple (curva baja)
 // Cambia "http://localhost:5500" por el origen desde donde abres tu HTML en desarrollo.
 // Si abres el HTML con Live Server suele ser 5500.
@@ -33,3 +38,4 @@ app.get("/api/inventario", (req, res) => {
 // ✅ Puerto (hosting suele inyectar PORT)
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log("API lista en puerto", PORT));
+
